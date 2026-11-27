@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النظام المحاسبي لمشروع المياه</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #0f172a;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+            border: 2px solid rgba(255,255,255,0.85);
+            flex-shrink: 0;
+        }
+
+        .brand-placeholder {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.5);
+            flex-shrink: 0;
+        }
+
+        .brand-info { min-width: 0; }
+
+        .brand-info h1 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-info span {
+            font-size: 0.75rem;
+            opacity: 0.92;
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: white;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .role-bar {
+            background: #e2e8f0;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #cbd5e1;
+            flex-wrap: wrap;
+        }
+
+        .role-badge {
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--secondary);
+            color: white;
+        }
+
+        .role-badge.collector {
+            background: var(--warning);
+            color: white;
+        }
+
+        .role-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .role-switcher select {
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+            background: white;
+            width: auto;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-right: 4px solid var(--primary);
+        }
+
+        .stat-card.green { border-right-color: var(--success); }
+        .stat-card.red { border-right-color: var(--danger); }
+        .stat-card.orange { border-right-color: var(--warning); }
+        .stat-card.purple { border-right-color: #7c3aed; }
+
+        .stat-title { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+        .stat-value { font-size: 1.12rem; font-weight: 700; color: var(--secondary); }
+        .stat-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+        .nav-tabs {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            margin-bottom: 14px;
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.84rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--secondary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .form-group { margin-bottom: 11px; }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: #f8fafc;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-dark { background: var(--secondary); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .list-item {
+            background: var(--card);
+            padding: 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .item-info h4 { font-size: 0.96rem; color: var(--secondary); margin-bottom: 3px; }
+        .item-info p { font-size: 0.8rem; color: var(--muted); }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-debt { background: #fee2e2; color: var(--danger); }
+        .badge-paid { background: #dcfce7; color: var(--success); }
+        .badge-custody { background: #fef3c7; color: #b45309; }
+
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            justify-content: flex-end;
+            border-top: 1px solid var(--border);
+            padding-top: 8px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.82rem;
+        }
+
+        .report-table th, .report-table td {
+            border: 1px solid var(--border);
+            padding: 7px;
+            text-align: right;
+        }
+
+        .report-table th { background: #f8fafc; color: var(--secondary); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 14px;
+            padding: 18px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .doc-box {
+            border: 2px dashed var(--primary);
+            padding: 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .doc-box img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+        }
+
+        .doc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.88rem;
+        }
+
+        .action-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .manager-only.hidden-by-role { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <img id="headerLogo" src="" alt="شعار المشروع" style="display: none;">
+            <div id="headerLogoPlaceholder" class="brand-placeholder">💧</div>
+            <div class="brand-info">
+                <h1 id="headerProjectName">مشروع مياه الشرب الأهلي</h1>
+                <span>التعرفة: <strong id="headerTariff">200</strong> ريال / م³</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-header manager-only" onclick="openSettingsModal()">⚙️ الواجهة</button>
+            <button class="btn-header manager-only" onclick="openPinModal()">🔐 الرمز</button>
+        </div>
+    </header>
+
+    <div class="role-bar">
+        <div>
+            الوضع: <span id="currentRoleBadge" class="role-badge">المدير العام</span>
+        </div>
+        <div class="role-switcher">
+            <select id="roleSelect" onchange="handleRoleSwitch(this.value)">
+                <option value="manager">المدير العام</option>
+                <option value="collector">متحصل ميداني</option>
+            </select>
+            <select id="activeCollectorSelect" style="display:none;" onchange="setActiveCollector(this.value)"></select>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">عدد المشتركين</div>
+                <div class="stat-value" id="statSubs">0</div>
+                <div class="stat-sub" id="statCollectorsCount">المتحصلون: 0</div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-title">إجمالي المتأخرات (الديون)</div>
+                <div class="stat-value" id="statDebt">0 ريال</div>
+                <div class="stat-sub">مستحقات غير محصلة</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-title">عهد المتحصلين (غير موردة)</div>
+                <div class="stat-value" id="statCustody">0 ريال</div>
+                <div class="stat-sub" id="statCustodySub">بانتظار التوريد للصندوق</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-title">صافي رصيد الصندوق</div>
+                <div class="stat-value" id="statBalance">0 ريال</div>
+                <div class="stat-sub" id="statCollectedSub">المورّد: 0 | المصروف: 0</div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('subs', this)">👥 المشتركين</button>
+            <button class="tab-btn" onclick="switchTab('custody', this)">🧾 العهد</button>
+            <button class="tab-btn" onclick="switchTab('reports', this)">📊 التقارير</button>
+            <button class="tab-btn manager-only" onclick="switchTab('expenses', this)">💸 المصروفات</button>
+            <button class="tab-btn manager-only" onclick="switchTab('backup', this)">💾 النسخ</button>
+        </div>
+
+        <!-- المشتركين -->
+        <div id="tab-subs" class="section active">
+            <div class="card manager-only">
+                <div class="card-title">➕ إضافة مشترك جديد</div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>اسم المشترك الرباعي</label>
+                        <input type="text" id="subName" placeholder="مثال: أحمد محمد علي">
+                    </div>
+                    <div class="form-group">
+                        <label>القرية / المنطقة</label>
+                        <input type="text" id="subVillage" placeholder="اسم القرية">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>رقم الهاتف (للواتساب والرسائل)</label>
+                        <input type="tel" id="subPhone" placeholder="77xxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>قراءة العداد الحالية (البداية)</label>
+                        <input type="number" id="subReading" value="0">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addSubscriber()">حفظ المشترك</button>
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="searchInput" placeholder="🔍 ابحث باسم المشترك أو القرية..." oninput="renderSubscribers()">
+            </div>
+
+            <div class="item-list" id="subscribersList"></div>
+        </div>
+
+        <!-- العهد والمتحصلين -->
+        <div id="tab-custody" class="section">
+            <div class="card manager-only">
+                <div class="card-title">👤 إضافة متحصل جديد</div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>اسم المتحصل</label>
+                        <input type="text" id="colName" placeholder="اسم المتحصل">
+                    </div>
+                    <div class="form-group">
+                        <label>نطاق العمل / القرى</label>
+                        <input type="text" id="colArea" placeholder="اسم القرية">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف (اختياري)</label>
+                    <input type="tel" id="colPhone" placeholder="77xxxxxxx">
+                </div>
+                <button class="btn btn-primary" onclick="addCollector()">إضافة المتحصل</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💼 أرصدة العهد وحالة التوريد</div>
+                <div class="item-list" id="collectorsList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📜 سجل التوريدات المعتمدة للصندوق</div>
+                <div class="item-list" id="handoversList"></div>
+            </div>
+        </div>
+
+        <!-- التقارير والفواتير والمتأخرات -->
+        <div id="tab-reports" class="section">
+            <div class="card">
+                <div class="card-title">
+                    <span>📅 التقرير الشهري (القراءة والتحصيل)</span>
+                    <button class="btn btn-dark btn-sm" onclick="printReport('monthly')">🖨️ طباعة التقرير</button>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>اختر الشهر</label>
+                        <input type="month" id="reportMonth" onchange="renderReports()">
+                    </div>
+                    <div class="form-group">
+                        <label>ملخص الشهر</label>
+                        <div style="padding: 9px 11px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem;" id="monthlySummaryText">-</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid" style="margin-bottom: 10px;">
+                    <div class="stat-card">
+                        <div class="stat-title">استهلاك الشهر</div>
+                        <div class="stat-value" id="repMonthConsumption">0 م³</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-title">تحصيل الشهر</div>
+                        <div class="stat-value" id="repMonthCollected">0 ريال</div>
+                    </div>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>المشترك</th>
+                                <th>السابقة</th>
+                                <th>الحالية</th>
+                                <th>الاستهلاك</th>
+                                <th>القيمة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyBillsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>🧾 سجل الفواتير وإدارتها</span>
+                </div>
+                <div class="item-list" id="allBillsList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>⚠️ كشف المتأخرات</span>
+                    <button class="btn btn-danger btn-sm" onclick="printReport('arrears')">🖨️ طباعة المتأخرات</button>
+                </div>
+                <p style="font-size: 0.84rem; margin-bottom: 8px;">
+                    إجمالي المتأخرات: <strong id="arrearsTotalLabel" style="color: var(--danger);">0 ريال</strong>
+                </p>
+                <div style="overflow-x:auto;">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>المشترك</th>
+                                <th>القرية</th>
+                                <th>آخر قراءة</th>
+                                <th>المستحق</th>
+                            </tr>
+                        </thead>
+                        <tbody id="arrearsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- المصروفات -->
+        <div id="tab-expenses" class="section">
+            <div class="card">
+                <div class="card-title">➖ تسجيل مصروف جديد</div>
+                <div class="form-group">
+                    <label>بيان المصروف</label>
+                    <input type="text" id="expTitle" placeholder="مثال: صيانة المضخة أو وقود">
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>المبلغ (ريال)</label>
+                        <input type="number" id="expAmount" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ العملية</label>
+                        <input type="date" id="expDate">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="addExpense()">تسجيل المصروف</button>
+            </div>
+            <div class="item-list" id="expensesList"></div>
+        </div>
+
+        <!-- النسخ الاحتياطي -->
+        <div id="tab-backup" class="section">
+            <div class="card">
+                <div class="card-title">حفظ واستعادة بيانات المشروع</div>
+                <button class="btn btn-success" style="margin-bottom: 10px;" onclick="exportData()">⬇️ تصدير نسخة احتياطية (JSON)</button>
+                <label class="btn btn-outline" style="display: block; cursor: pointer;">
+                    ⬆️ استعادة نسخة احتياطية من ملف
+                    <input type="file" accept=".json" style="display: none;" onchange="importData(event)">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل الواجهة -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ تخصيص واجهة المشروع</h3>
+                <button class="close-btn" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>اسم مشروع المياه</label>
+                <input type="text" id="setProjectName">
+            </div>
+            <div class="form-group">
+                <label>شعار المشروع</label>
+                <input type="file" id="setProjectLogo" accept="image/*" onchange="previewLogo(event)">
+                <div style="margin-top: 10px; text-align: center;">
+                    <img id="logoPreview" src="" style="width: 66px; height: 66px; border-radius: 50%; object-fit: cover; display: none;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>تعرفة المتر المكعب (ريال)</label>
+                <input type="number" id="setTariff" value="200">
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">حفظ التعديلات</button>
+        </div>
+    </div>
+
+    <!-- نافذة رمز التحكم -->
+    <div id="pinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔐 رمز حماية وضع المدير</h3>
+                <button class="close-btn" onclick="closeModal('pinModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>رمز PIN (اتركه فارغاً لإلغائه)</label>
+                <input type="password" id="managerPinInput" placeholder="مثال: 1234">
+            </div>
+            <button class="btn btn-primary" onclick="saveManagerPin()">حفظ الرمز</button>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل مشترك -->
+    <div id="editSubModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ تعديل بيانات المشترك</h3>
+                <button class="close-btn" onclick="closeModal('editSubModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>اسم المشترك</label>
+                <input type="text" id="editSubName">
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>القرية / المنطقة</label>
+                    <input type="text" id="editSubVillage">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="editSubPhone">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>آخر قراءة للعداد</label>
+                    <input type="number" id="editSubReading">
+                </div>
+                <div class="form-group">
+                    <label>الرصيد المستحق (ريال)</label>
+                    <input type="number" id="editSubBalance">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveEditedSubscriber()">حفظ تعديلات المشترك</button>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل متحصل -->
+    <div id="editColModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ تعديل بيانات وعهدة المتحصل</h3>
+                <button class="close-btn" onclick="closeModal('editColModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>اسم المتحصل</label>
+                <input type="text" id="editColName">
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>نطاق العمل / القرى</label>
+                    <input type="text" id="editColArea">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="editColPhone">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>العهدة الحالية (ريال)</label>
+                    <input type="number" id="editColCustody">
+                </div>
+                <div class="form-group">
+                    <label>إجمالي المورّد (ريال)</label>
+                    <input type="number" id="editColHandedOver">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveEditedCollector()">حفظ تعديلات المتحصل</button>
+        </div>
+    </div>
+
+    <!-- نافذة إصدار فاتورة جديدة -->
+    <div id="billModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 تسجيل قراءة وإصدار فاتورة</h3>
+                <button class="close-btn" onclick="closeModal('billModal')">&times;</button>
+            </div>
+            <p id="billSubName" style="font-weight: bold; margin-bottom: 10px; color: var(--primary);"></p>
+            <div class="form-group">
+                <label>تاريخ العملية</label>
+                <input type="date" id="billDateInput">
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>القراءة السابقة</label>
+                    <input type="number" id="billPrevRead" readonly>
+                </div>
+                <div class="form-group">
+                    <label>القراءة الحالية</label>
+                    <input type="number" id="billCurrRead" oninput="calcBillPreview()">
+                </div>
+            </div>
+            <div class="card" style="background: #f8fafc; padding: 10px; margin-bottom: 10px;">
+                <p style="font-size: 0.88rem;">الاستهلاك: <strong id="billDiff">0</strong> م³</p>
+                <p style="font-size: 0.88rem;">قيمة الفاتورة: <strong id="billCost">0</strong> ريال</p>
+            </div>
+            <button class="btn btn-primary" onclick="submitBill()">اعتماد الفاتورة وإصدارها</button>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل فاتورة -->
+    <div id="editBillModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ تعديل فاتورة</h3>
+                <button class="close-btn" onclick="closeModal('editBillModal')">&times;</button>
+            </div>
+            <p id="editBillSubLabel" style="font-weight: bold; margin-bottom: 10px; color: var(--primary);"></p>
+            <div class="form-group">
+                <label>تاريخ الفاتورة</label>
+                <input type="date" id="editBillDate">
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>القراءة السابقة</label>
+                    <input type="number" id="editBillPrev" oninput="recalcEditBill()">
+                </div>
+                <div class="form-group">
+                    <label>القراءة الحالية</label>
+                    <input type="number" id="editBillCurr" oninput="recalcEditBill()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>قيمة الفاتورة (ريال)</label>
+                <input type="number" id="editBillCost">
+            </div>
+            <button class="btn btn-primary" onclick="saveEditedBill()">حفظ تعديل الفاتورة</button>
+        </div>
+    </div>
+
+    <!-- نافذة عرض ومشاركة وطباعة الفاتورة -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📄 فاتورة استهلاك مياه</h3>
+                <button class="close-btn" onclick="closeModal('invoiceModal')">&times;</button>
+            </div>
+            <div class="doc-box">
+                <img id="invLogo" src="" style="display: none;">
+                <h4 id="invProjectName" style="color: var(--primary-dark); margin-bottom: 4px;"></h4>
+                <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">فاتورة استهلاك مياه</p>
+                <div class="doc-row"><span>رقم الفاتورة:</span><strong id="invId"></strong></div>
+                <div class="doc-row"><span>التاريخ:</span><strong id="invDate"></strong></div>
+                <div class="doc-row"><span>المشترك:</span><strong id="invSubName"></strong></div>
+                <div class="doc-row"><span>القراءة السابقة:</span><strong id="invPrev"></strong></div>
+                <div class="doc-row"><span>القراءة الحالية:</span><strong id="invCurr"></strong></div>
+                <div class="doc-row"><span>الاستهلاك:</span><strong id="invCons"></strong></div>
+                <div class="doc-row"><span>قيمة الفاتورة:</span><strong id="invCost"></strong></div>
+                <div class="doc-row"><span>إجمالي المستحق:</span><strong id="invTotalDue" style="color: var(--danger);"></strong></div>
+            </div>
+            <div class="action-grid-2">
+                <button class="btn btn-dark" onclick="printCurrentInvoice()">🖨️ طباعة</button>
+                <button class="btn btn-success" onclick="shareInvoiceWhatsApp()">📲 واتساب</button>
+                <button class="btn btn-primary" onclick="shareInvoiceSMS()">✉️ رسالة SMS</button>
+                <button class="btn btn-outline" onclick="copyInvoiceText()">📋 نسخ النص</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحصيل -->
+    <div id="payModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💰 تحصيل وسند قبض</h3>
+                <button class="close-btn" onclick="closeModal('payModal')">&times;</button>
+            </div>
+            <p id="paySubName" style="font-weight: bold; margin-bottom: 6px;"></p>
+            <p style="font-size: 0.84rem; color: var(--danger); margin-bottom: 10px;">المستحق: <strong id="payCurrentDebt">0</strong> ريال</p>
+            <div class="form-group">
+                <label>تاريخ العملية</label>
+                <input type="date" id="payDateInput">
+            </div>
+            <div class="form-group">
+                <label>المتحصل</label>
+                <select id="payCollectorSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>المبلغ المدفوع (ريال)</label>
+                <input type="number" id="payAmount">
+            </div>
+            <button class="btn btn-success" onclick="submitPayment()">تأكيد القبض وإصدار السند</button>
+        </div>
+    </div>
+
+    <!-- نافذة توريد عهدة -->
+    <div id="handoverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📥 اعتماد توريد عهدة متحصل</h3>
+                <button class="close-btn" onclick="closeModal('handoverModal')">&times;</button>
+            </div>
+            <p id="hoCollectorName" style="font-weight: bold; margin-bottom: 6px; color: var(--primary);"></p>
+            <p style="font-size: 0.84rem; color: var(--warning); margin-bottom: 10px;">العهدة الحالية: <strong id="hoCurrentCustody">0</strong> ريال</p>
+            <div class="form-group">
+                <label>تاريخ التوريد</label>
+                <input type="date" id="hoDateInput">
+            </div>
+            <div class="form-group">
+                <label>المبلغ المورّد للصندوق</label>
+                <input type="number" id="hoAmount">
+            </div>
+            <div class="form-group">
+                <label>ملاحظة</label>
+                <input type="text" id="hoNote" placeholder="ملاحظة التوريد">
+            </div>
+            <button class="btn btn-success" onclick="submitHandover()">اعتماد التوريد</button>
+        </div>
+    </div>
+
+    <!-- نافذة سند القبض -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🧾 سند قبض إلكتروني</h3>
+                <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+            </div>
+            <div class="doc-box">
+                <img id="recLogo" src="" style="display: none;">
+                <h4 id="recProjectName" style="color: var(--primary-dark); margin-bottom: 4px;"></h4>
+                <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">سند قبض سداد مياه</p>
+                <div class="doc-row"><span>رقم السند:</span><strong id="recId"></strong></div>
+                <div class="doc-row"><span>التاريخ:</span><strong id="recDate"></strong></div>
+                <div class="doc-row"><span>المشترك:</span><strong id="recSubName"></strong></div>
+                <div class="doc-row"><span>المتحصل:</span><strong id="recCollectorName"></strong></div>
+                <div class="doc-row"><span>المدفوع:</span><strong id="recPaid" style="color: var(--success);"></strong></div>
+                <div class="doc-row"><span>المتبقي:</span><strong id="recRemaining" style="color: var(--danger);"></strong></div>
+            </div>
+            <div class="action-grid-2">
+                <button class="btn btn-dark" onclick="printCurrentReceipt()">🖨️ طباعة</button>
+                <button class="btn btn-success" onclick="sendWhatsAppReceipt()">📲 واتساب</button>
+                <button class="btn btn-primary" onclick="sendSMSReceipt()">✉️ رسالة SMS</button>
+                <button class="btn btn-outline" onclick="copyReceiptText()">📋 نسخ النص</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var appData = {
+            settings: { projectName: "مشروع مياه الشرب الأهلي", logo: "", tariff: 200, managerPin: "" },
+            roleState: { role: "manager", activeCollectorId: null },
+            subscribers: [],
+            bills: [],
+            collectors: [],
+            handovers: [],
+            expenses: [],
+            receipts: []
+        };
+
+        var activeSubId = null;
+        var editingSubId = null;
+        var editingColId = null;
+        var editingBillId = null;
+        var activeCollectorHandoverId = null;
+        var tempLogoBase64 = "";
+        var lastReceipt = null;
+        var lastInvoice = null;
+
+        function getTodayISO() {
+            var now = new Date();
+            var m = String(now.getMonth() + 1).padStart(2, "0");
+            var d = String(now.getDate()).padStart(2, "0");
+            return now.getFullYear() + "-" + m + "-" + d;
+        }
+
+        function getCurrentMonthStr() {
+            return getTodayISO().slice(0, 7);
+        }
+
+        function monthFromDateStr(dateStr) {
+            if (dateStr && /^\d{4}-\d{2}/.test(dateStr)) return dateStr.slice(0, 7);
+            return getCurrentMonthStr();
+        }
+
+        function isManagerRole() {
+            return appData.roleState.role === "manager";
+        }
+
+        function requireManager(msg) {
+            if (!isManagerRole()) {
+                alert(msg || "هذه الصلاحية مخصصة للمدير العام فقط.");
+                return false;
+            }
+            return true;
+        }
+
+        function loadData() {
+            try {
+                var saved = localStorage.getItem("waterProjectData_v1");
+                if (saved) {
+                    var parsed = JSON.parse(saved);
+                    appData.settings = Object.assign({}, appData.settings, parsed.settings || {});
+                    appData.roleState = Object.assign({}, appData.roleState, parsed.roleState || {});
+                    appData.subscribers = parsed.subscribers || [];
+                    appData.bills = parsed.bills || [];
+                    appData.collectors = parsed.collectors || [];
+                    appData.handovers = parsed.handovers || [];
+                    appData.expenses = parsed.expenses || [];
+                    appData.receipts = parsed.receipts || [];
+                }
+            } catch (e) {}
+
+            if (!appData.collectors || appData.collectors.length === 0) {
+                appData.collectors = [{ id: Date.now(), name: "المتحصل العام", area: "جميع المناطق", phone: "", custody: 0, totalHandedOver: 0 }];
+            }
+            if (!appData.roleState.activeCollectorId) {
+                appData.roleState.activeCollectorId = appData.collectors[0].id;
+            }
+
+            var today = getTodayISO();
+            ["expDate", "billDateInput", "payDateInput", "hoDateInput"].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = today;
+            });
+
+            var repMonthEl = document.getElementById("reportMonth");
+            if (repMonthEl && !repMonthEl.value) repMonthEl.value = getCurrentMonthStr();
+
+            applySettingsToUI();
+            applyRolePermissions();
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem("waterProjectData_v1", JSON.stringify(appData));
+            renderAll();
+        }
+
+        function formatPhone(raw) {
+            var p = (raw || "").replace(/\D/g, "");
+            if (p.indexOf("7") === 0 && p.length === 9) p = "967" + p;
+            return p;
+        }
+
+        function copyTextSafe(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(function() { fallbackCopy(text); });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        // الصلاحيات والتحكم
+        function handleRoleSwitch(targetRole) {
+            if (targetRole === "manager" && !isManagerRole() && appData.settings.managerPin) {
+                var entered = prompt("أدخل رمز PIN الخاص بالمدير العام:");
+                if (entered !== appData.settings.managerPin) {
+                    alert("رمز PIN غير صحيح!");
+                    document.getElementById("roleSelect").value = appData.roleState.role;
+                    return;
+                }
+            }
+            appData.roleState.role = targetRole;
+            saveData();
+            applyRolePermissions();
+        }
+
+        function setActiveCollector(id) {
+            appData.roleState.activeCollectorId = Number(id);
+            saveData();
+        }
+
+        function applyRolePermissions() {
+            var mgr = isManagerRole();
+            document.getElementById("roleSelect").value = appData.roleState.role;
+            var badge = document.getElementById("currentRoleBadge");
+            var colSelect = document.getElementById("activeCollectorSelect");
+
+            if (mgr) {
+                badge.innerText = "المدير العام";
+                badge.className = "role-badge";
+                colSelect.style.display = "none";
+            } else {
+                badge.innerText = "متحصل ميداني";
+                badge.className = "role-badge collector";
+                colSelect.style.display = "inline-block";
+                colSelect.innerHTML = appData.collectors.map(function(c) {
+                    var sel = c.id === appData.roleState.activeCollectorId ? " selected" : "";
+                    return "<option value=\"" + c.id + "\"" + sel + ">" + c.name + "</option>";
+                }).join("");
+            }
+
+            var mgrEls = document.querySelectorAll(".manager-only");
+            for (var i = 0; i < mgrEls.length; i++) {
+                if (mgr) mgrEls[i].classList.remove("hidden-by-role");
+                else mgrEls[i].classList.add("hidden-by-role");
+            }
+
+            var activeSec = document.querySelector(".section.active");
+            if (!mgr && activeSec && (activeSec.id === "tab-expenses" || activeSec.id === "tab-backup")) {
+                switchTab("subs", document.querySelector(".tab-btn"));
+            }
+        }
+
+        function openPinModal() {
+            if (!requireManager()) return;
+            document.getElementById("managerPinInput").value = appData.settings.managerPin || "";
+            document.getElementById("pinModal").classList.add("open");
+        }
+
+        function saveManagerPin() {
+            if (!requireManager()) return;
+            appData.settings.managerPin = document.getElementById("managerPinInput").value.trim();
+            saveData();
+            closeModal("pinModal");
+            alert(appData.settings.managerPin ? "تم تفعيل رمز حماية المدير." : "تم إلغاء رمز حماية المدير.");
+        }
+
+        // الواجهة
+        function applySettingsToUI() {
+            document.getElementById("headerProjectName").innerText = appData.settings.projectName || "مشروع مياه الشرب الأهلي";
+            document.getElementById("headerTariff").innerText = appData.settings.tariff || 200;
+            var logoImg = document.getElementById("headerLogo");
+            var logoPh = document.getElementById("headerLogoPlaceholder");
+            if (appData.settings.logo) {
+                logoImg.src = appData.settings.logo;
+                logoImg.style.display = "block";
+                logoPh.style.display = "none";
+            } else {
+                logoImg.style.display = "none";
+                logoPh.style.display = "flex";
+            }
+        }
+
+        function openSettingsModal() {
+            if (!requireManager()) return;
+            document.getElementById("setProjectName").value = appData.settings.projectName || "";
+            document.getElementById("setTariff").value = appData.settings.tariff || 200;
+            tempLogoBase64 = appData.settings.logo || "";
+            var prev = document.getElementById("logoPreview");
+            if (tempLogoBase64) {
+                prev.src = tempLogoBase64;
+                prev.style.display = "inline-block";
+            } else {
+                prev.style.display = "none";
+            }
+            document.getElementById("settingsModal").classList.add("open");
+        }
+
+        function previewLogo(ev) {
+            var f = ev.target.files[0];
+            if (!f) return;
+            var r = new FileReader();
+            r.onload = function(e) {
+                tempLogoBase64 = e.target.result;
+                var prev = document.getElementById("logoPreview");
+                prev.src = tempLogoBase64;
+                prev.style.display = "inline-block";
+            };
+            r.readAsDataURL(f);
+        }
+
+        function saveSettings() {
+            if (!requireManager()) return;
+            var name = document.getElementById("setProjectName").value.trim();
+            var tariff = parseFloat(document.getElementById("setTariff").value);
+            if (!name || isNaN(tariff) || tariff <= 0) return alert("يرجى إدخال اسم وتعرفة صحيحة");
+            appData.settings.projectName = name;
+            appData.settings.tariff = tariff;
+            appData.settings.logo = tempLogoBase64;
+            saveData();
+            applySettingsToUI();
+            closeModal("settingsModal");
+        }
+
+        function switchTab(tab, btn) {
+            var secs = document.querySelectorAll(".section");
+            var tabs = document.querySelectorAll(".tab-btn");
+            for (var i = 0; i < secs.length; i++) secs[i].classList.remove("active");
+            for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove("active");
+            document.getElementById("tab-" + tab).classList.add("active");
+            if (btn) btn.classList.add("active");
+            if (tab === "reports") renderReports();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        // المشتركين وتعديلهم
+        function addSubscriber() {
+            if (!requireManager("إضافة المشتركين متاحة للمدير العام فقط.")) return;
+            var name = document.getElementById("subName").value.trim();
+            var village = document.getElementById("subVillage").value.trim() || "غير محدد";
+            var phone = document.getElementById("subPhone").value.trim();
+            var reading = parseFloat(document.getElementById("subReading").value) || 0;
+            if (!name) return alert("يرجى إدخال اسم المشترك");
+
+            appData.subscribers.push({
+                id: Date.now(),
+                name: name,
+                village: village,
+                phone: phone,
+                lastReading: reading,
+                balance: 0
+            });
+
+            document.getElementById("subName").value = "";
+            document.getElementById("subVillage").value = "";
+            document.getElementById("subPhone").value = "";
+            document.getElementById("subReading").value = "0";
+            saveData();
+        }
+
+        function openEditSubscriber(id) {
+            if (!requireManager("تعديل بيانات المشترك متاح للمدير العام فقط.")) return;
+            var sub = appData.subscribers.find(function(s) { return s.id === id; });
+            if (!sub) return;
+            editingSubId = id;
+            document.getElementById("editSubName").value = sub.name || "";
+            document.getElementById("editSubVillage").value = sub.village || "";
+            document.getElementById("editSubPhone").value = sub.phone || "";
+            document.getElementById("editSubReading").value = sub.lastReading || 0;
+            document.getElementById("editSubBalance").value = sub.balance || 0;
+            document.getElementById("editSubModal").classList.add("open");
+        }
+
+        function saveEditedSubscriber() {
+            if (!requireManager()) return;
+            var sub = appData.subscribers.find(function(s) { return s.id === editingSubId; });
+            if (!sub) return;
+            var name = document.getElementById("editSubName").value.trim();
+            if (!name) return alert("اسم المشترك مطلوب");
+            sub.name = name;
+            sub.village = document.getElementById("editSubVillage").value.trim() || "غير محدد";
+            sub.phone = document.getElementById("editSubPhone").value.trim();
+            sub.lastReading = parseFloat(document.getElementById("editSubReading").value) || 0;
+            sub.balance = parseFloat(document.getElementById("editSubBalance").value) || 0;
+            saveData();
+            closeModal("editSubModal");
+        }
+
+        function deleteSubscriber(id) {
+            if (!requireManager("حذف المشترك متاح للمدير العام فقط.")) return;
+            if (!confirm("تأكيد حذف المشترك؟")) return;
+            appData.subscribers = appData.subscribers.filter(function(s) { return s.id !== id; });
+            saveData();
+        }
+
+        // الفواتير وتعديلها
+        function openBillModal(id) {
+            var sub = appData.subscribers.find(function(s) { return s.id === id; });
+            if (!sub) return;
+            activeSubId = id;
+            document.getElementById("billSubName").innerText = sub.name + " (" + sub.village + ")";
+            document.getElementById("billDateInput").value = getTodayISO();
+            document.getElementById("billPrevRead").value = sub.lastReading;
+            document.getElementById("billCurrRead").value = "";
+            document.getElementById("billDiff").innerText = "0";
+            document.getElementById("billCost").innerText = "0";
+            document.getElementById("billModal").classList.add("open");
+        }
+
+        function calcBillPreview() {
+            var prev = parseFloat(document.getElementById("billPrevRead").value) || 0;
+            var curr = parseFloat(document.getElementById("billCurrRead").value) || 0;
+            var diff = Math.max(0, curr - prev);
+            var cost = diff * (appData.settings.tariff || 200);
+            document.getElementById("billDiff").innerText = diff;
+            document.getElementById("billCost").innerText = cost.toLocaleString();
+        }
+
+        function submitBill() {
+            var sub = appData.subscribers.find(function(s) { return s.id === activeSubId; });
+            var curr = parseFloat(document.getElementById("billCurrRead").value);
+            var opDate = document.getElementById("billDateInput").value || getTodayISO();
+            if (!sub || isNaN(curr) || curr < sub.lastReading) return alert("تحقق من القراءة الحالية");
+
+            var prev = sub.lastReading;
+            var diff = curr - prev;
+            var cost = diff * (appData.settings.tariff || 200);
+            sub.lastReading = curr;
+            sub.balance += cost;
+
+            var bill = {
+                id: Math.floor(100000 + Math.random() * 900000),
+                date: opDate,
+                month: monthFromDateStr(opDate),
+                subId: sub.id,
+                subName: sub.name,
+                subPhone: sub.phone,
+                prevReading: prev,
+                currReading: curr,
+                consumption: diff,
+                cost: cost,
+                totalDue: sub.balance
+            };
+            appData.bills.push(bill);
+            saveData();
+            closeModal("billModal");
+            showInvoice(bill);
+        }
+
+        function openEditBillModal(billId) {
+            if (!requireManager("تعديل الفواتير متاح للمدير العام فقط.")) return;
+            var bill = appData.bills.find(function(b) { return b.id === billId; });
+            if (!bill) return;
+            editingBillId = billId;
+            document.getElementById("editBillSubLabel").innerText = "فاتورة #" + bill.id + " - " + bill.subName;
+            document.getElementById("editBillDate").value = /^\d{4}-\d{2}-\d{2}$/.test(bill.date) ? bill.date : getTodayISO();
+            document.getElementById("editBillPrev").value = bill.prevReading;
+            document.getElementById("editBillCurr").value = bill.currReading;
+            document.getElementById("editBillCost").value = bill.cost;
+            document.getElementById("editBillModal").classList.add("open");
+        }
+
+        function recalcEditBill() {
+            var prev = parseFloat(document.getElementById("editBillPrev").value) || 0;
+            var curr = parseFloat(document.getElementById("editBillCurr").value) || 0;
+            var diff = Math.max(0, curr - prev);
+            document.getElementById("editBillCost").value = diff * (appData.settings.tariff || 200);
+        }
+
+        function saveEditedBill() {
+            if (!requireManager()) return;
+            var bill = appData.bills.find(function(b) { return b.id === editingBillId; });
+            if (!bill) return;
+
+            var newDate = document.getElementById("editBillDate").value || getTodayISO();
+            var newPrev = parseFloat(document.getElementById("editBillPrev").value) || 0;
+            var newCurr = parseFloat(document.getElementById("editBillCurr").value) || 0;
+            var newCost = parseFloat(document.getElementById("editBillCost").value) || 0;
+            if (newCurr < newPrev) return alert("القراءة الحالية أقل من السابقة");
+
+            var oldCost = bill.cost || 0;
+            var deltaCost = newCost - oldCost;
+
+            bill.date = newDate;
+            bill.month = monthFromDateStr(newDate);
+            bill.prevReading = newPrev;
+            bill.currReading = newCurr;
+            bill.consumption = Math.max(0, newCurr - newPrev);
+            bill.cost = newCost;
+
+            var sub = appData.subscribers.find(function(s) { return s.id === bill.subId; });
+            if (sub) {
+                sub.balance = (sub.balance || 0) + deltaCost;
+                sub.lastReading = Math.max(sub.lastReading, newCurr);
+                bill.totalDue = sub.balance;
+            }
+
+            saveData();
+            closeModal("editBillModal");
+        }
+
+        function openLatestInvoiceForSub(subId) {
+            var list = appData.bills.filter(function(b) { return b.subId === subId; });
+            if (list.length === 0) return alert("لا توجد فواتير سابقة لهذا المشترك");
+            showInvoice(list[list.length - 1]);
+        }
+
+        function showInvoice(bill) {
+            lastInvoice = bill;
+            document.getElementById("invProjectName").innerText = appData.settings.projectName;
+            var invLogo = document.getElementById("invLogo");
+            if (appData.settings.logo) { invLogo.src = appData.settings.logo; invLogo.style.display = "inline-block"; }
+            else { invLogo.style.display = "none"; }
+            document.getElementById("invId").innerText = "#" + bill.id;
+            document.getElementById("invDate").innerText = bill.date;
+            document.getElementById("invSubName").innerText = bill.subName;
+            document.getElementById("invPrev").innerText = bill.prevReading;
+            document.getElementById("invCurr").innerText = bill.currReading;
+            document.getElementById("invCons").innerText = bill.consumption + " م³";
+            document.getElementById("invCost").innerText = bill.cost.toLocaleString() + " ريال";
+            document.getElementById("invTotalDue").innerText = (bill.totalDue || 0).toLocaleString() + " ريال";
+            document.getElementById("invoiceModal").classList.add("open");
+        }
+
+        function invoiceMsg(b) {
+            return appData.settings.projectName +
+                "\nفاتورة رقم #" + b.id + " (" + b.date + ")" +
+                "\nالمشترك: " + b.subName +
+                "\nالسابقة: " + b.prevReading + " | الحالية: " + b.currReading +
+                "\nالاستهلاك: " + b.consumption + " م³" +
+                "\nقيمة الفاتورة: " + b.cost.toLocaleString() + " ريال" +
+                "\nإجمالي المستحق: " + (b.totalDue || 0).toLocaleString() + " ريال";
+        }
+
+        function copyInvoiceText() {
+            if (!lastInvoice) return;
+            copyTextSafe(invoiceMsg(lastInvoice));
+            alert("تم نسخ نص الفاتورة!");
+        }
+
+        function shareToWhatsApp(text, rawPhone) {
+            var p = formatPhone(rawPhone);
+            var encoded = encodeURIComponent(text);
+            var appUrl = p ? ("whatsapp://send?phone=" + p + "&text=" + encoded) : ("whatsapp://send?text=" + encoded);
+            var webUrl = p ? ("https://api.whatsapp.com/send?phone=" + p + "&text=" + encoded) : ("https://api.whatsapp.com/send?text=" + encoded);
+
+            copyTextSafe(text);
+            window.location.href = appUrl;
+            setTimeout(function() { window.open(webUrl, "_blank"); }, 800);
+        }
+
+        function shareInvoiceWhatsApp() {
+            if (!lastInvoice) return;
+            shareToWhatsApp(invoiceMsg(lastInvoice), lastInvoice.subPhone);
+        }
+
+        function shareInvoiceSMS() {
+            if (!lastInvoice) return;
+            var txt = invoiceMsg(lastInvoice);
+            copyTextSafe(txt);
+            var p = formatPhone(lastInvoice.subPhone);
+            window.location.href = (p ? "sms:" + p : "sms:") + "?body=" + encodeURIComponent(txt);
+        }
+
+        // التحصيل والسندات
+        function openPayModal(id) {
+            var sub = appData.subscribers.find(function(s) { return s.id === id; });
+            if (!sub) return;
+            activeSubId = id;
+            document.getElementById("paySubName").innerText = sub.name;
+            document.getElementById("payCurrentDebt").innerText = sub.balance.toLocaleString();
+            document.getElementById("payDateInput").value = getTodayISO();
+            document.getElementById("payAmount").value = sub.balance > 0 ? sub.balance : "";
+
+            var sel = document.getElementById("payCollectorSelect");
+            sel.innerHTML = appData.collectors.map(function(c) {
+                return "<option value=\"" + c.id + "\">" + c.name + " (عهدته: " + (c.custody || 0).toLocaleString() + ")</option>";
+            }).join("");
+
+            if (!isManagerRole() && appData.roleState.activeCollectorId) {
+                sel.value = appData.roleState.activeCollectorId;
+                sel.disabled = true;
+            } else {
+                sel.disabled = false;
+            }
+            document.getElementById("payModal").classList.add("open");
+        }
+
+        function submitPayment() {
+            var sub = appData.subscribers.find(function(s) { return s.id === activeSubId; });
+            var amount = parseFloat(document.getElementById("payAmount").value);
+            var opDate = document.getElementById("payDateInput").value || getTodayISO();
+            var colId = Number(document.getElementById("payCollectorSelect").value);
+            var col = appData.collectors.find(function(c) { return c.id === colId; });
+            if (!sub || isNaN(amount) || amount <= 0 || !col) return alert("يرجى إدخال بيانات صحيحة");
+
+            sub.balance -= amount;
+            col.custody = (col.custody || 0) + amount;
+
+            var rec = {
+                id: Math.floor(100000 + Math.random() * 900000),
+                date: opDate,
+                month: monthFromDateStr(opDate),
+                subName: sub.name,
+                subPhone: sub.phone,
+                collectorId: col.id,
+                collectorName: col.name,
+                paid: amount,
+                remaining: sub.balance
+            };
+            appData.receipts.push(rec);
+            saveData();
+            closeModal("payModal");
+            showReceipt(rec);
+        }
+
+        function showReceipt(rec) {
+            lastReceipt = rec;
+            document.getElementById("recProjectName").innerText = appData.settings.projectName;
+            var recLogo = document.getElementById("recLogo");
+            if (appData.settings.logo) { recLogo.src = appData.settings.logo; recLogo.style.display = "inline-block"; }
+            else { recLogo.style.display = "none"; }
+            document.getElementById("recId").innerText = "#" + rec.id;
+            document.getElementById("recDate").innerText = rec.date;
+            document.getElementById("recSubName").innerText = rec.subName;
+            document.getElementById("recCollectorName").innerText = rec.collectorName || "";
+            document.getElementById("recPaid").innerText = rec.paid.toLocaleString() + " ريال";
+            document.getElementById("recRemaining").innerText = rec.remaining.toLocaleString() + " ريال";
+            document.getElementById("receiptModal").classList.add("open");
+        }
+
+        function receiptMsg(r) {
+            return appData.settings.projectName +
+                "\nسند قبض رقم #" + r.id + " (" + r.date + ")" +
+                "\nالمشترك: " + r.subName +
+                "\nالمدفوع: " + r.paid.toLocaleString() + " ريال" +
+                "\nالمتبقي: " + r.remaining.toLocaleString() + " ريال";
+        }
+
+        function copyReceiptText() {
+            if (!lastReceipt) return;
+            copyTextSafe(receiptMsg(lastReceipt));
+            alert("تم نسخ نص السند!");
+        }
+
+        function sendWhatsAppReceipt() {
+            if (!lastReceipt) return;
+            shareToWhatsApp(receiptMsg(lastReceipt), lastReceipt.subPhone);
+        }
+
+        function sendSMSReceipt() {
+            if (!lastReceipt) return;
+            var txt = receiptMsg(lastReceipt);
+            copyTextSafe(txt);
+            var p = formatPhone(lastReceipt.subPhone);
+            window.location.href = (p ? "sms:" + p : "sms:") + "?body=" + encodeURIComponent(txt);
+        }
+
+        // الطباعة في نافذة مستقلة
+        function openPrintableWindow(title, bodyHtml) {
+            var logoHtml = appData.settings.logo
+                ? "<img src=\"" + appData.settings.logo + "\" style=\"width:62px;height:62px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px;\">"
+                : "";
+            var html = "<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>" + title + "</title>" +
+                "<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;padding:18px;color:#0f172a;background:#fff;}" +
+                ".box{max-width:720px;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px;padding:16px;}" +
+                ".row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;}" +
+                "table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;}" +
+                "th,td{border:1px solid #cbd5e1;padding:8px;text-align:right;}th{background:#f1f5f9;}" +
+                ".pbtn{margin-top:14px;width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;}" +
+                "@media print{.pbtn{display:none;}}</style></head><body>" +
+                "<div class=\"box\">" + logoHtml +
+                "<h2 style=\"text-align:center;color:#0369a1;margin-bottom:4px;\">" + appData.settings.projectName + "</h2>" +
+                "<p style=\"text-align:center;color:#64748b;margin-bottom:14px;\">" + title + "</p>" +
+                bodyHtml +
+                "<button class=\"pbtn\" onclick=\"window.print()\">🖨️ طباعة / حفظ PDF</button>" +
+                "</div></body></html>";
+
+            var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var win = window.open(url, "_blank");
+            if (!win) {
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "وثيقة_مشروع_المياه.html";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+        }
+
+        function printCurrentInvoice() {
+            if (!lastInvoice) return;
+            var rows = "<div class=\"row\"><span>رقم الفاتورة:</span><strong>#" + lastInvoice.id + "</strong></div>" +
+                "<div class=\"row\"><span>التاريخ:</span><strong>" + lastInvoice.date + "</strong></div>" +
+                "<div class=\"row\"><span>المشترك:</span><strong>" + lastInvoice.subName + "</strong></div>" +
+                "<div class=\"row\"><span>القراءة السابقة:</span><strong>" + lastInvoice.prevReading + "</strong></div>" +
+                "<div class=\"row\"><span>القراءة الحالية:</span><strong>" + lastInvoice.currReading + "</strong></div>" +
+                "<div class=\"row\"><span>الاستهلاك:</span><strong>" + lastInvoice.consumption + " م³</strong></div>" +
+                "<div class=\"row\"><span>قيمة الفاتورة:</span><strong>" + lastInvoice.cost.toLocaleString() + " ريال</strong></div>" +
+                "<div class=\"row\"><span>إجمالي المستحق:</span><strong>" + (lastInvoice.totalDue || 0).toLocaleString() + " ريال</strong></div>";
+            openPrintableWindow("فاتورة استهلاك مياه", rows);
+        }
+
+        function printCurrentReceipt() {
+            if (!lastReceipt) return;
+            var rows = "<div class=\"row\"><span>رقم السند:</span><strong>#" + lastReceipt.id + "</strong></div>" +
+                "<div class=\"row\"><span>التاريخ:</span><strong>" + lastReceipt.date + "</strong></div>" +
+                "<div class=\"row\"><span>المشترك:</span><strong>" + lastReceipt.subName + "</strong></div>" +
+                "<div class=\"row\"><span>المتحصل:</span><strong>" + (lastReceipt.collectorName || "") + "</strong></div>" +
+                "<div class=\"row\"><span>المدفوع:</span><strong>" + lastReceipt.paid.toLocaleString() + " ريال</strong></div>" +
+                "<div class=\"row\"><span>المتبقي:</span><strong>" + lastReceipt.remaining.toLocaleString() + " ريال</strong></div>";
+            openPrintableWindow("سند قبض سداد مياه", rows);
+        }
+
+        function printReport(type) {
+            if (type === "monthly") {
+                var m = document.getElementById("reportMonth").value || getCurrentMonthStr();
+                openPrintableWindow("التقرير الشهري (" + m + ")", "<p>الملخص: " + document.getElementById("monthlySummaryText").innerText + "</p>" + document.getElementById("monthlyBillsBody").parentElement.outerHTML);
+            } else {
+                openPrintableWindow("كشف المتأخرات", "<p>الإجمالي: " + document.getElementById("arrearsTotalLabel").innerText + "</p>" + document.getElementById("arrearsBody").parentElement.outerHTML);
+            }
+        }
+
+        // المتحصلين وتعديلهم وتوريد العهد
+        function addCollector() {
+            if (!requireManager("إضافة المتحصلين متاحة للمدير العام فقط.")) return;
+            var name = document.getElementById("colName").value.trim();
+            var area = document.getElementById("colArea").value.trim() || "غير محدد";
+            var phone = document.getElementById("colPhone").value.trim();
+            if (!name) return alert("يرجى إدخال اسم المتحصل");
+
+            appData.collectors.push({ id: Date.now(), name: name, area: area, phone: phone, custody: 0, totalHandedOver: 0 });
+            document.getElementById("colName").value = "";
+            document.getElementById("colArea").value = "";
+            document.getElementById("colPhone").value = "";
+            saveData();
+            applyRolePermissions();
+        }
+
+        function openEditCollector(id) {
+            if (!requireManager("تعديل بيانات المتحصل متاح للمدير العام فقط.")) return;
+            var col = appData.collectors.find(function(c) { return c.id === id; });
+            if (!col) return;
+            editingColId = id;
+            document.getElementById("editColName").value = col.name || "";
+            document.getElementById("editColArea").value = col.area || "";
+            document.getElementById("editColPhone").value = col.phone || "";
+            document.getElementById("editColCustody").value = col.custody || 0;
+            document.getElementById("editColHandedOver").value = col.totalHandedOver || 0;
+            document.getElementById("editColModal").classList.add("open");
+        }
+
+        function saveEditedCollector() {
+            if (!requireManager()) return;
+            var col = appData.collectors.find(function(c) { return c.id === editingColId; });
+            if (!col) return;
+            var name = document.getElementById("editColName").value.trim();
+            if (!name) return alert("اسم المتحصل مطلوب");
+            col.name = name;
+            col.area = document.getElementById("editColArea").value.trim() || "غير محدد";
+            col.phone = document.getElementById("editColPhone").value.trim();
+            col.custody = parseFloat(document.getElementById("editColCustody").value) || 0;
+            col.totalHandedOver = parseFloat(document.getElementById("editColHandedOver").value) || 0;
+            saveData();
+            applyRolePermissions();
+            closeModal("editColModal");
+        }
+
+        function openHandoverModal(id) {
+            if (!requireManager("اعتماد التوريد متاح للمدير العام فقط.")) return;
+            var col = appData.collectors.find(function(c) { return c.id === id; });
+            if (!col) return;
+            activeCollectorHandoverId = id;
+            document.getElementById("hoCollectorName").innerText = col.name;
+            document.getElementById("hoCurrentCustody").innerText = (col.custody || 0).toLocaleString();
+            document.getElementById("hoDateInput").value = getTodayISO();
+            document.getElementById("hoAmount").value = col.custody > 0 ? col.custody : "";
+            document.getElementById("hoNote").value = "";
+            document.getElementById("handoverModal").classList.add("open");
+        }
+
+        function submitHandover() {
+            if (!requireManager()) return;
+            var col = appData.collectors.find(function(c) { return c.id === activeCollectorHandoverId; });
+            var amount = parseFloat(document.getElementById("hoAmount").value);
+            var opDate = document.getElementById("hoDateInput").value || getTodayISO();
+            var note = document.getElementById("hoNote").value.trim();
+            if (!col || isNaN(amount) || amount <= 0) return alert("يرجى إدخال مبلغ صحيح");
+            if (amount > (col.custody || 0)) return alert("المبلغ أكبر من العهدة الحالية");
+
+            col.custody -= amount;
+            col.totalHandedOver = (col.totalHandedOver || 0) + amount;
+            appData.handovers.push({
+                id: Date.now(),
+                date: opDate,
+                collectorId: col.id,
+                collectorName: col.name,
+                amount: amount,
+                note: note
+            });
+            saveData();
+            closeModal("handoverModal");
+        }
+
+        // المصروفات
+        function addExpense() {
+            if (!requireManager("تسجيل المصروفات متاح للمدير العام فقط.")) return;
+            var title = document.getElementById("expTitle").value.trim();
+            var amount = parseFloat(document.getElementById("expAmount").value);
+            var date = document.getElementById("expDate").value || getTodayISO();
+            if (!title || isNaN(amount) || amount <= 0) return alert("يرجى إدخال بيان ومبلغ صحيح");
+            appData.expenses.push({ id: Date.now(), title: title, amount: amount, date: date });
+            document.getElementById("expTitle").value = "";
+            document.getElementById("expAmount").value = "";
+            saveData();
+        }
+
+        function deleteExpense(id) {
+            if (!requireManager("حذف المصروفات متاح للمدير العام فقط.")) return;
+            if (!confirm("حذف المصروف؟")) return;
+            appData.expenses = appData.expenses.filter(function(e) { return e.id !== id; });
+            saveData();
+        }
+
+        // التقارير والفواتير
+        function renderReports() {
+            var month = document.getElementById("reportMonth").value || getCurrentMonthStr();
+            var mBills = appData.bills.filter(function(b) { return (b.month || monthFromDateStr(b.date)) === month; });
+            var mRecs = appData.receipts.filter(function(r) { return (r.month || monthFromDateStr(r.date)) === month; });
+
+            var cons = mBills.reduce(function(s, b) { return s + (b.consumption || 0); }, 0);
+            var billed = mBills.reduce(function(s, b) { return s + (b.cost || 0); }, 0);
+            var collected = mRecs.reduce(function(s, r) { return s + (r.paid || 0); }, 0);
+
+            document.getElementById("repMonthConsumption").innerText = cons.toLocaleString() + " م³";
+            document.getElementById("repMonthCollected").innerText = collected.toLocaleString() + " ريال";
+            document.getElementById("monthlySummaryText").innerText = "فواتير: " + billed.toLocaleString() + " | سندات: " + mRecs.length;
+
+            var bBody = document.getElementById("monthlyBillsBody");
+            bBody.innerHTML = mBills.length ? mBills.map(function(b) {
+                return "<tr><td>" + b.subName + "</td><td>" + b.prevReading + "</td><td>" + b.currReading + "</td><td>" + b.consumption + "</td><td>" + b.cost.toLocaleString() + "</td></tr>";
+            }).join("") : "<tr><td colspan=\"5\" style=\"text-align:center;\">لا توجد قراءات لهذا الشهر</td></tr>";
+
+            var allBillsEl = document.getElementById("allBillsList");
+            var mgr = isManagerRole();
+            allBillsEl.innerHTML = appData.bills.length ? appData.bills.slice().reverse().map(function(b) {
+                var editBtn = mgr ? ("<button class=\"btn btn-outline btn-sm\" onclick=\"openEditBillModal(" + b.id + ")\">✏️ تعديل</button>") : "";
+                return "<div class=\"list-item\"><div class=\"item-info\"><h4>#" + b.id + " - " + b.subName + "</h4><p>📅 " + b.date + " | الاستهلاك: <strong>" + b.consumption + " م³</strong></p></div><strong style=\"color:var(--primary-dark);\">" + b.cost.toLocaleString() + " ريال</strong><div class=\"item-actions\"><button class=\"btn btn-outline btn-sm\" onclick='showInvoice(" + JSON.stringify(b).replace(/'/g, "&#39;") + ")'>📄 عرض/طباعة</button>" + editBtn + "</div></div>";
+            }).join("") : "<p style=\"font-size:0.82rem;color:var(--muted);\">لا توجد فواتير مسجلة</p>";
+
+            var debtors = appData.subscribers.filter(function(s) { return s.balance > 0; });
+            var debtSum = debtors.reduce(function(s, d) { return s + d.balance; }, 0);
+            document.getElementById("arrearsTotalLabel").innerText = debtSum.toLocaleString() + " ريال";
+
+            var aBody = document.getElementById("arrearsBody");
+            aBody.innerHTML = debtors.length ? debtors.map(function(d) {
+                return "<tr><td>" + d.name + "</td><td>" + d.village + "</td><td>" + d.lastReading + "</td><td style=\"color:var(--danger);font-weight:700;\">" + d.balance.toLocaleString() + "</td></tr>";
+            }).join("") : "<tr><td colspan=\"4\" style=\"text-align:center;\">لا توجد متأخرات</td></tr>";
+        }
+
+        function renderAll() {
+            renderSubscribers();
+            renderCollectors();
+            renderHandovers();
+            renderExpenses();
+            updateStats();
+            if (document.getElementById("tab-reports").classList.contains("active")) renderReports();
+        }
+
+        function renderSubscribers() {
+            var q = (document.getElementById("searchInput").value || "").toLowerCase();
+            var list = document.getElementById("subscribersList");
+            var mgr = isManagerRole();
+            var filtered = appData.subscribers.filter(function(s) {
+                return s.name.toLowerCase().indexOf(q) > -1 || s.village.toLowerCase().indexOf(q) > -1;
+            });
+
+            list.innerHTML = filtered.map(function(sub) {
+                var badgeClass = sub.balance > 0 ? "badge-debt" : "badge-paid";
+                var badgeText = sub.balance > 0 ? ("مستحق: " + sub.balance.toLocaleString() + " ريال") : "مسدد";
+                var mgrBtns = mgr ? (
+                    "<button class=\"btn btn-outline btn-sm\" onclick=\"openEditSubscriber(" + sub.id + ")\">✏️ تعديل</button>" +
+                    "<button class=\"btn btn-outline btn-sm\" onclick=\"deleteSubscriber(" + sub.id + ")\">🗑️</button>"
+                ) : "";
+                return "<div class=\"list-item\"><div class=\"item-info\"><h4>" + sub.name + "</h4><p>📍 " + sub.village + " | 📟 آخر قراءة: <strong>" + sub.lastReading + "</strong></p></div><span class=\"badge " + badgeClass + "\">" + badgeText + "</span><div class=\"item-actions\"><button class=\"btn btn-primary btn-sm\" onclick=\"openBillModal(" + sub.id + ")\">📝 قراءة</button><button class=\"btn btn-outline btn-sm\" onclick=\"openLatestInvoiceForSub(" + sub.id + ")\">📄 فاتورة</button><button class=\"btn btn-success btn-sm\" onclick=\"openPayModal(" + sub.id + ")\">💰 تحصيل</button>" + mgrBtns + "</div></div>";
+            }).join("");
+        }
+
+        function renderCollectors() {
+            var list = document.getElementById("collectorsList");
+            var mgr = isManagerRole();
+            var visible = mgr ? appData.collectors : appData.collectors.filter(function(c) { return c.id === appData.roleState.activeCollectorId; });
+
+            list.innerHTML = visible.map(function(col) {
+                var mgrBtns = mgr ? (
+                    "<div class=\"item-actions\">" +
+                    "<button class=\"btn btn-warning btn-sm\" onclick=\"openHandoverModal(" + col.id + ")\">📥 اعتماد توريد العهدة</button>" +
+                    "<button class=\"btn btn-outline btn-sm\" onclick=\"openEditCollector(" + col.id + ")\">✏️ تعديل</button>" +
+                    "</div>"
+                ) : "";
+                return "<div class=\"list-item\"><div class=\"item-info\"><h4>" + col.name + "</h4><p>🗺️ " + col.area + " | ✅ المورّد: <strong>" + (col.totalHandedOver || 0).toLocaleString() + "</strong></p></div><span class=\"badge badge-custody\">عهدة: " + (col.custody || 0).toLocaleString() + " ريال</span>" + mgrBtns + "</div>";
+            }).join("");
+        }
+
+        function renderHandovers() {
+            var list = document.getElementById("handoversList");
+            var mgr = isManagerRole();
+            var rows = appData.handovers.filter(function(h) { return mgr || h.collectorId === appData.roleState.activeCollectorId; }).slice().reverse();
+            list.innerHTML = rows.length ? rows.map(function(h) {
+                return "<div class=\"list-item\"><div class=\"item-info\"><h4>" + h.collectorName + "</h4><p>📅 " + h.date + (h.note ? (" | " + h.note) : "") + "</p></div><strong style=\"color:var(--success);\">+" + h.amount.toLocaleString() + " ريال</strong></div>";
+            }).join("") : "<p style=\"font-size:0.82rem;color:var(--muted);\">لا توجد توريدات بعد</p>";
+        }
+
+        function renderExpenses() {
+            var list = document.getElementById("expensesList");
+            list.innerHTML = appData.expenses.slice().reverse().map(function(exp) {
+                return "<div class=\"list-item\"><div class=\"item-info\"><h4>" + exp.title + "</h4><p>📅 " + exp.date + "</p></div><div style=\"display:flex;align-items:center;gap:8px;\"><strong style=\"color:var(--danger);\">" + exp.amount.toLocaleString() + " ريال</strong><button class=\"btn btn-outline btn-sm\" onclick=\"deleteExpense(" + exp.id + ")\">🗑️</button></div></div>";
+            }).join("");
+        }
+
+        function updateStats() {
+            var mgr = isManagerRole();
+            var totalSubs = appData.subscribers.length;
+            var totalDebt = appData.subscribers.reduce(function(s, x) { return s + Math.max(0, x.balance); }, 0);
+            var totalCustody = mgr
+                ? appData.collectors.reduce(function(s, c) { return s + (c.custody || 0); }, 0)
+                : ((appData.collectors.find(function(c) { return c.id === appData.roleState.activeCollectorId; }) || {}).custody || 0);
+            var handedOver = appData.handovers.reduce(function(s, h) { return s + h.amount; }, 0);
+            var expSum = appData.expenses.reduce(function(s, e) { return s + e.amount; }, 0);
+
+            document.getElementById("statSubs").innerText = totalSubs;
+            document.getElementById("statCollectorsCount").innerText = "المتحصلون: " + appData.collectors.length;
+            document.getElementById("statDebt").innerText = totalDebt.toLocaleString() + " ريال";
+            document.getElementById("statCustody").innerText = totalCustody.toLocaleString() + " ريال";
+            document.getElementById("statBalance").innerText = (handedOver - expSum).toLocaleString() + " ريال";
+            document.getElementById("statCollectedSub").innerText = "المورّد: " + handedOver.toLocaleString() + " | المصروف: " + expSum.toLocaleString();
+        }
+
+        function exportData() {
+            if (!requireManager("تصدير النسخة الاحتياطية متاح للمدير العام فقط.")) return;
+            var blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "نسخة_احتياطية_مشروع_المياه_" + getTodayISO() + ".json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        function importData(ev) {
+            if (!requireManager("استعادة النسخة الاحتياطية متاحة للمدير العام فقط.")) return;
+            var f = ev.target.files[0];
+            if (!f) return;
+            var r = new FileReader();
+            r.onload = function(e) {
+                try {
+                    var imp = JSON.parse(e.target.result);
+                    if (imp && imp.subscribers) {
+                        appData.settings = Object.assign({}, appData.settings, imp.settings || {});
+                        appData.roleState = Object.assign({}, appData.roleState, imp.roleState || {});
+                        appData.subscribers = imp.subscribers || [];
+                        appData.bills = imp.bills || [];
+                        appData.collectors = imp.collectors || [];
+                        appData.handovers = imp.handovers || [];
+                        appData.expenses = imp.expenses || [];
+                        appData.receipts = imp.receipts || [];
+                        saveData();
+                        applySettingsToUI();
+                        applyRolePermissions();
+                        alert("تمت الاستعادة بنجاح!");
+                    } else {
+                        alert("ملف غير صالح!");
+                    }
+                } catch (err) {
+                    alert("خطأ في قراءة الملف.");
+                }
+            };
+            r.readAsText(f);
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
