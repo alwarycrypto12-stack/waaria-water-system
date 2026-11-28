@@ -1,0 +1,10 @@
+{
+  "name": "نظام مياه الوعارية",
+  "short_name": "مياه الوعارية",
+  "description": "نظام محاسبة وإدارة مشروع مياه الوعارية",
+  "start_url": "/waaria-water-system/",
+  "scope": "/waaria-water-system/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0284c7"
+}
