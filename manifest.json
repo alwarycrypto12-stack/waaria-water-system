@@ -6,5 +6,18 @@
   "scope": "/waaria-water-system/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0284c7"
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "Square44x44Logo.targetsize-256.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "Square44x44Logo.targetsize-256.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
+
