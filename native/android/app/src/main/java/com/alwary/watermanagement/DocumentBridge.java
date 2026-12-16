@@ -27,16 +27,21 @@ import android.print.PrintJob;
 import android.print.PrintManager;
 
 import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 import android.util.Base64;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class DocumentBridge {
     private static final int DOCUMENT_WIDTH = 900;
     private static final int MAX_IMAGE_HEIGHT = 6000;
+    private static final int DOCUMENT_READY_TIMEOUT_MS = 15000;
 
     private final Activity activity;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -58,34 +63,140 @@ public final class DocumentBridge {
     private void renderDocument(String encodedHtml, String title, boolean print) {
         final String html;
         try {
+            if (encodedHtml == null || encodedHtml.isEmpty()) {
+                showMessage("تعذر تجهيز الوثيقة: المحتوى فارغ.");
+                return;
+            }
             html = new String(Base64.decode(encodedHtml, Base64.DEFAULT), StandardCharsets.UTF_8);
         } catch (IllegalArgumentException error) {
-            showMessage("تعذر تجهيز الوثيقة.");
+            showMessage("تعذر تجهيز الوثيقة: البيانات غير صالحة.");
             return;
         }
 
         activity.runOnUiThread(() -> {
-            WebView webView = new WebView(activity);
-            webView.setBackgroundColor(Color.WHITE);
-            webView.setClickable(false);
-            webView.setFocusable(false);
-            webView.setTranslationX(-DOCUMENT_WIDTH);
-            activity.addContentView(webView, new FrameLayout.LayoutParams(
-                    DOCUMENT_WIDTH, 1200, Gravity.TOP | Gravity.START));
-            webView.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    view.post(() -> {
+            WebView webView = null;
+            try {
+                webView = new WebView(activity);
+                webView.setBackgroundColor(Color.WHITE);
+                webView.setClickable(false);
+                webView.setFocusable(false);
+                webView.setVisibility(View.VISIBLE);
+                activity.addContentView(webView, new FrameLayout.LayoutParams(
+                        DOCUMENT_WIDTH, 1200, Gravity.TOP | Gravity.START));
+                webView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
                         if (print) {
-                            printDocument(view, title);
+                            view.post(() -> printDocument(view, title));
                         } else {
-                            shareDocumentImage(view, title);
+                            waitForDocumentReady(view, title);
                         }
-                    });
+                    }
+                });
+                webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            } catch (RuntimeException error) {
+                if (webView != null) {
+                    removeWebView(webView);
+                }
+                showMessage("تعذر فتح الوثيقة.");
+            }
+        });
+    }
+
+    private void waitForDocumentReady(WebView webView, String title) {
+        String script = "(async function() {" +
+                "try {" +
+                "const ready = Promise.all([" +
+                "(document.fonts ? document.fonts.ready : Promise.resolve())," +
+                "Promise.all(Array.from(document.images).map(function(image) {" +
+                "return image.decode ? image.decode() : (image.complete && image.naturalWidth > 0 ? Promise.resolve() : new Promise(function(resolve, reject) {" +
+                "image.addEventListener('load', resolve, {once:true});" +
+                "image.addEventListener('error', function() { reject(new Error('تعذر تحميل صورة داخل الوثيقة')); }, {once:true});" +
+                "}));" +
+                "}))" +
+                "]);" +
+                "await Promise.race([ready, new Promise(function(_, reject) { setTimeout(function() { reject(new Error('انتهت مهلة انتظار الخطوط والصور')); }, " +
+                DOCUMENT_READY_TIMEOUT_MS + "); })]);" +
+                "document.documentElement.style.backgroundColor = '#fff';" +
+                "document.body.style.backgroundColor = '#fff';" +
+                "Array.from(document.querySelectorAll('.document-actions')).forEach(function(element) { element.style.display = 'none'; });" +
+                "await new Promise(function(resolve) { requestAnimationFrame(function() { requestAnimationFrame(resolve); }); });" +
+                "return {height: Math.max(document.documentElement.scrollHeight, document.documentElement.offsetHeight, document.body.scrollHeight, document.body.offsetHeight)," +
+                "width: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)};" +
+                "} catch (error) { return {error: String(error && error.message ? error.message : error)}; }" +
+                "})()";
+
+        try {
+            webView.evaluateJavascript(script, result -> {
+                if (result == null) {
+                    failImageCapture(webView, "تعذر قراءة أبعاد الوثيقة بعد تجهيزها.");
+                    return;
+                }
+                try {
+                    JSONObject dimensions = new JSONObject(result);
+                    if (dimensions.has("error")) {
+                        failImageCapture(webView, "تعذر تجهيز محتوى الصورة: " + dimensions.getString("error"));
+                        return;
+                    }
+                    captureReadyDocument(webView, title, dimensions.getInt("width"), dimensions.getInt("height"));
+                } catch (JSONException | RuntimeException error) {
+                    failImageCapture(webView, "تعذر تحديد أبعاد صورة الوثيقة.");
                 }
             });
-            webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+        } catch (RuntimeException error) {
+            failImageCapture(webView, "تعذر تشغيل محرك إنشاء الصورة.");
+        }
+    }
+
+    private void captureReadyDocument(WebView webView, String title, int contentWidthCss, int contentHeightCss) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            failImageCapture(webView, "مشاركة صورة الوثيقة تتطلب Android 10 أو أحدث.");
+            return;
+        }
+        float scale = webView.getScale();
+        int imageHeight = (int) Math.ceil(contentHeightCss * scale);
+        if (contentWidthCss <= 0 || contentHeightCss <= 0
+                || Float.isNaN(scale) || Float.isInfinite(scale) || scale <= 0 || imageHeight <= 0) {
+            failImageCapture(webView, "أبعاد الوثيقة غير صالحة لإنشاء الصورة.");
+            return;
+        }
+        if (Math.ceil(contentWidthCss * (double) scale) > DOCUMENT_WIDTH) {
+            failImageCapture(webView, "محتوى الوثيقة يتجاوز عرض الصورة المحدد.");
+            return;
+        }
+        if (imageHeight > MAX_IMAGE_HEIGHT) {
+            failImageCapture(webView, "الوثيقة طويلة لمشاركتها كصورة. استخدم الطباعة أو حفظ PDF.");
+            return;
+        }
+
+        ViewGroup.LayoutParams currentParams = webView.getLayoutParams();
+        if (currentParams instanceof FrameLayout.LayoutParams) {
+            currentParams.width = DOCUMENT_WIDTH;
+            currentParams.height = imageHeight;
+            webView.setLayoutParams(currentParams);
+        }
+        webView.measure(
+                View.MeasureSpec.makeMeasureSpec(DOCUMENT_WIDTH, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(imageHeight, View.MeasureSpec.EXACTLY));
+        webView.layout(0, 0, DOCUMENT_WIDTH, imageHeight);
+        webView.invalidate();
+
+        webView.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override
+            public void onComplete(long requestId) {
+                if (webView.getWidth() != DOCUMENT_WIDTH || webView.getHeight() != imageHeight
+                        || webView.getVisibility() != View.VISIBLE) {
+                    failImageCapture(webView, "تعذر تجهيز مساحة العرض بالحجم المطلوب لالتقاط الوثيقة.");
+                    return;
+                }
+                shareDocumentImage(webView, title, imageHeight);
+            }
         });
+    }
+
+    private void failImageCapture(WebView webView, String message) {
+        removeWebView(webView);
+        showMessage(message);
     }
 
     private void printDocument(WebView webView, String title) {
@@ -122,40 +233,53 @@ public final class DocumentBridge {
         }, 1000);
     }
 
-    private void shareDocumentImage(WebView webView, String title) {
+    private void shareDocumentImage(WebView webView, String title, int imageHeight) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             showMessage("مشاركة صورة الوثيقة تتطلب Android 10 أو أحدث.");
             removeWebView(webView);
             return;
         }
 
-        int contentHeight = (int) (webView.getContentHeight() * webView.getScale());
-        if (contentHeight > MAX_IMAGE_HEIGHT) {
-            showMessage("الوثيقة طويلة لمشاركتها كصورة. استخدم الطباعة أو حفظ PDF.");
+        Bitmap bitmap = null;
+        try {
+            bitmap = Bitmap.createBitmap(DOCUMENT_WIDTH, imageHeight, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Color.WHITE);
+            webView.draw(canvas);
+            if (!containsDocumentContent(bitmap)) {
+                throw new IOException("لم يظهر محتوى الوثيقة في الصورة الناتجة.");
+            }
+            Uri imageUri = saveImage(bitmap);
             removeWebView(webView);
-            return;
+            launchWhatsAppShare(imageUri, title);
+        } catch (Exception error) {
+            removeWebView(webView);
+            showMessage(error.getMessage() == null
+                    ? "تعذر إنشاء صورة الوثيقة أو حفظها. أعد المحاولة أو استخدم الطباعة."
+                    : error.getMessage());
+        } catch (OutOfMemoryError error) {
+            removeWebView(webView);
+            showMessage("لا توجد ذاكرة كافية لإنشاء صورة الوثيقة. أعد المحاولة أو استخدم الطباعة.");
+        } finally {
+            if (bitmap != null && !bitmap.isRecycled()) {
+                bitmap.recycle();
+            }
         }
-        int imageHeight = Math.max(1200, contentHeight);
-        Bitmap bitmap = Bitmap.createBitmap(DOCUMENT_WIDTH, imageHeight, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        canvas.drawColor(Color.WHITE);
-        webView.measure(
-                View.MeasureSpec.makeMeasureSpec(DOCUMENT_WIDTH, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(imageHeight, View.MeasureSpec.EXACTLY));
-        webView.layout(0, 0, DOCUMENT_WIDTH, imageHeight);
-        webView.draw(canvas);
-
-        Uri imageUri = saveImage(bitmap);
-        bitmap.recycle();
-        removeWebView(webView);
-        if (imageUri == null) {
-            showMessage("تعذر حفظ صورة الوثيقة لمشاركتها.");
-            return;
-        }
-        launchWhatsAppShare(imageUri, title);
     }
 
-    private Uri saveImage(Bitmap bitmap) {
+    private boolean containsDocumentContent(Bitmap bitmap) {
+        for (int y = 0; y < bitmap.getHeight(); y += 2) {
+            for (int x = 0; x < bitmap.getWidth(); x += 2) {
+                int pixel = bitmap.getPixel(x, y);
+                if (Color.red(pixel) < 250 || Color.green(pixel) < 250 || Color.blue(pixel) < 250) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private Uri saveImage(Bitmap bitmap) throws IOException {
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, "water_document_" + timestamp + ".png");
@@ -165,20 +289,32 @@ public final class DocumentBridge {
 
         Uri uri = activity.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
         if (uri == null) {
-            return null;
+            throw new IOException("تعذر إنشاء ملف الصورة.");
         }
-        try (OutputStream output = activity.getContentResolver().openOutputStream(uri)) {
-            if (output == null || !bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                activity.getContentResolver().delete(uri, null, null);
-                return null;
+        boolean saved = false;
+        try {
+            try (OutputStream output = activity.getContentResolver().openOutputStream(uri)) {
+                if (output == null || !bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                    throw new IOException("تعذر كتابة بيانات الصورة.");
+                }
+                output.flush();
             }
             values.clear();
             values.put(MediaStore.Images.Media.IS_PENDING, 0);
-            activity.getContentResolver().update(uri, values, null, null);
+            if (activity.getContentResolver().update(uri, values, null, null) <= 0) {
+                throw new IOException("تعذر إكمال حفظ ملف الصورة.");
+            }
+            try (InputStream input = activity.getContentResolver().openInputStream(uri)) {
+                if (input == null || input.read() == -1) {
+                    throw new IOException("ملف الصورة الناتج فارغ.");
+                }
+            }
+            saved = true;
             return uri;
-        } catch (Exception error) {
-            activity.getContentResolver().delete(uri, null, null);
-            return null;
+        } finally {
+            if (!saved) {
+                activity.getContentResolver().delete(uri, null, null);
+            }
         }
     }
 
@@ -205,6 +341,8 @@ public final class DocumentBridge {
                     showMessage("لا يوجد تطبيق متاح لمشاركة صورة الوثيقة.");
                 }
             }
+        } catch (SecurityException error) {
+            showMessage("تعذر منح واتساب صلاحية قراءة صورة الوثيقة.");
         }
     }
 
