@@ -62,10 +62,56 @@ jobs:
           cp native/android/app/src/main/java/com/alwary/watermanagement/*.java "$TARGET/"
 
       - name: Build Debug APK
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_SIGNING_KEYSTORE_BASE64" ]; then
+            echo "::error::Set the ANDROID_SIGNING_KEYSTORE_BASE64 Actions secret."
+            exit 1
+          fi
+          if [ -z "$ANDROID_SIGNING_STORE_PASSWORD" ]; then
+            echo "::error::Set the ANDROID_SIGNING_STORE_PASSWORD Actions secret."
+            exit 1
+          fi
+          if [ -z "$ANDROID_SIGNING_KEY_ALIAS" ]; then
+            echo "::error::Set the ANDROID_SIGNING_KEY_ALIAS Actions secret."
+            exit 1
+          fi
+          if [ -z "$ANDROID_SIGNING_KEY_PASSWORD" ]; then
+            echo "::error::Set the ANDROID_SIGNING_KEY_PASSWORD Actions secret."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/waaria-signing.keystore"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          export ANDROID_SIGNING_KEYSTORE_PATH="$KEYSTORE_PATH"
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file(System.getenv("ANDROID_SIGNING_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_SIGNING_STORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_SIGNING_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_SIGNING_KEY_PASSWORD")
+                  }
+              }
+          }
+          GRADLE
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK package and signature
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='com.alwary.watermanagement' "
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
