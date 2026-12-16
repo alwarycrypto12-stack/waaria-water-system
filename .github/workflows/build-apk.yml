@@ -55,6 +55,12 @@ jobs:
           npx cap add android
           npx cap copy android
 
+      - name: Add native print and image-sharing bridge
+        run: |
+          TARGET="android/app/src/main/java/com/alwary/watermanagement"
+          mkdir -p "$TARGET"
+          cp native/android/app/src/main/java/com/alwary/watermanagement/*.java "$TARGET/"
+
       - name: Build Debug APK
         run: |
           cd android

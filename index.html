@@ -640,6 +640,7 @@
                 <div class="card-title">
                     <span>📅 التقرير الشهري (القراءة والتحصيل)</span>
                     <button class="btn btn-dark btn-sm" onclick="printReport('monthly')">🖨️ طباعة التقرير</button>
+                    <button class="btn btn-success btn-sm" onclick="shareReportImage('monthly')">📲 مشاركة صورة</button>
                 </div>
                 <div class="row">
                     <div class="form-group">
@@ -690,6 +691,7 @@
                 <div class="card-title">
                     <span>⚠️ كشف المتأخرات</span>
                     <button class="btn btn-danger btn-sm" onclick="printReport('arrears')">🖨️ طباعة المتأخرات</button>
+                    <button class="btn btn-success btn-sm" onclick="shareReportImage('arrears')">📲 مشاركة صورة</button>
                 </div>
                 <p style="font-size: 0.84rem; margin-bottom: 8px;">
                     إجمالي المتأخرات: <strong id="arrearsTotalLabel" style="color: var(--danger);">0 ريال</strong>
@@ -978,7 +980,7 @@
             </div>
             <div class="action-grid-2">
                 <button class="btn btn-dark" onclick="printCurrentInvoice()">🖨️ طباعة</button>
-                <button class="btn btn-success" onclick="shareInvoiceWhatsApp()">📲 واتساب</button>
+                <button class="btn btn-success" onclick="shareInvoiceWhatsApp()">📲 مشاركة صورة واتساب</button>
                 <button class="btn btn-primary" onclick="shareInvoiceSMS()">✉️ رسالة SMS</button>
                 <button class="btn btn-outline" onclick="copyInvoiceText()">📋 نسخ النص</button>
             </div>
@@ -1058,7 +1060,7 @@
             </div>
             <div class="action-grid-2">
                 <button class="btn btn-dark" onclick="printCurrentReceipt()">🖨️ طباعة</button>
-                <button class="btn btn-success" onclick="sendWhatsAppReceipt()">📲 واتساب</button>
+                <button class="btn btn-success" onclick="sendWhatsAppReceipt()">📲 مشاركة صورة واتساب</button>
                 <button class="btn btn-primary" onclick="sendSMSReceipt()">✉️ رسالة SMS</button>
                 <button class="btn btn-outline" onclick="copyReceiptText()">📋 نسخ النص</button>
             </div>
@@ -1075,6 +1077,7 @@
             <div id="statementBody"></div>
             <div class="action-grid-2">
                 <button class="btn btn-dark" onclick="printCurrentStatement()">🖨️ طباعة الكشف</button>
+                <button class="btn btn-success" onclick="shareCurrentStatementImage()">📲 مشاركة صورة</button>
                 <button class="btn btn-outline" onclick="copyCurrentStatement()">📋 نسخ الكشف</button>
             </div>
         </div>
@@ -1093,7 +1096,7 @@
     <script>
         var appData = {
             settings: {
-                projectName: "مشروع مياه الشرب الأهلي",
+                projectName: "مشروع مياه الوعاريه",
                 logo: "",
                 tariff: 200,
                 baseFee: 0,
@@ -1892,18 +1895,18 @@
             var subRecs = appData.receipts.filter(function(r) { return r.subName === sub.name; }).slice().reverse();
 
             var billsHtml = subBills.length ? subBills.map(function(b) {
-                return "<tr><td>#" + b.id + "</td><td>" + b.date + "</td><td>" + b.consumption + " م³</td><td>" + b.cost.toLocaleString() + "</td></tr>";
+                return "<tr><td>#" + escapePrintHtml(b.id) + "</td><td>" + escapePrintHtml(b.date) + "</td><td>" + escapePrintHtml(b.consumption) + " م³</td><td>" + Number(b.cost || 0).toLocaleString() + "</td></tr>";
             }).join("") : "<tr><td colspan=\"4\" style=\"text-align:center;\">لا توجد فواتير</td></tr>";
 
             var recsHtml = subRecs.length ? subRecs.map(function(r) {
-                return "<tr><td>#" + r.id + "</td><td>" + r.date + "</td><td>" + (r.collectorName || "-") + "</td><td style=\"color:var(--success);font-weight:700;\">" + r.paid.toLocaleString() + "</td></tr>";
+                return "<tr><td>#" + escapePrintHtml(r.id) + "</td><td>" + escapePrintHtml(r.date) + "</td><td>" + escapePrintHtml(r.collectorName || "-") + "</td><td>" + Number(r.paid || 0).toLocaleString() + "</td></tr>";
             }).join("") : "<tr><td colspan=\"4\" style=\"text-align:center;\">لا توجد سندات قبض</td></tr>";
 
             document.getElementById("statementBody").innerHTML =
                 "<div class=\"doc-box\" style=\"text-align:right;margin-bottom:12px;\">" +
-                "<div class=\"doc-row\"><span>المشترك:</span><strong>" + sub.name + "</strong></div>" +
-                "<div class=\"doc-row\"><span>القرية / الهاتف:</span><strong>" + sub.village + " | " + (sub.phone || "-") + "</strong></div>" +
-                "<div class=\"doc-row\"><span>آخر قراءة عداد:</span><strong>" + sub.lastReading + "</strong></div>" +
+                "<div class=\"doc-row\"><span>المشترك:</span><strong>" + escapePrintHtml(sub.name) + "</strong></div>" +
+                "<div class=\"doc-row\"><span>القرية / الهاتف:</span><strong>" + escapePrintHtml(sub.village) + " | " + escapePrintHtml(sub.phone || "-") + "</strong></div>" +
+                "<div class=\"doc-row\"><span>آخر قراءة عداد:</span><strong>" + escapePrintHtml(sub.lastReading) + "</strong></div>" +
                 "<div class=\"doc-row\"><span>الرصيد المستحق:</span><strong style=\"color:var(--danger);\">" + (sub.balance || 0).toLocaleString() + " ريال</strong></div>" +
                 "</div>" +
                 "<h4 style=\"margin-bottom:6px;font-size:0.9rem;\">الفواتير</h4>" +
@@ -1918,15 +1921,6 @@
             if (!currentStatementSubId) return;
             copyTextSafe(buildSubscriberStatementText(currentStatementSubId));
             alert("تم نسخ كشف الحساب!");
-        }
-
-        function printCurrentStatement() {
-            if (!currentStatementSubId) return;
-            var sub = appData.subscribers.find(function(s) { return s.id === currentStatementSubId; });
-            if (!sub) return;
-            var html = "<p><strong>المشترك:</strong> " + sub.name + " | <strong>القرية:</strong> " + sub.village + " | <strong>الرصيد المستحق:</strong> " + (sub.balance || 0).toLocaleString() + " ريال</p>" +
-                document.getElementById("statementBody").innerHTML;
-            openPrintableWindow("كشف حساب - " + sub.name, html);
         }
 
         function openBillModal(id) {
@@ -2117,11 +2111,6 @@
                 window.location.href = webUrl;
             }
         }
-        function shareInvoiceWhatsApp() {
-            if (!lastInvoice) return;
-            shareToWhatsApp(invoiceMsg(lastInvoice), lastInvoice.subPhone);
-        }
-
         function shareInvoiceSMS() {
             if (!lastInvoice) return;
             var txt = invoiceMsg(lastInvoice);
@@ -2251,7 +2240,7 @@
 
         function sendWhatsAppReceipt() {
             if (!lastReceipt) return;
-            shareToWhatsApp(receiptMsg(lastReceipt), lastReceipt.subPhone);
+            shareDocumentImage("سند قبض #" + lastReceipt.id, buildReceiptDocument(lastReceipt), receiptMsg(lastReceipt));
         }
 
         function sendSMSReceipt() {
@@ -2262,70 +2251,179 @@
             window.location.href = (p ? "sms:" + p : "sms:") + "?body=" + encodeURIComponent(txt);
         }
 
-        function openPrintableWindow(title, bodyHtml) {
-            var logoHtml = appData.settings.logo
-                ? "<img src=\"" + appData.settings.logo + "\" style=\"width:62px;height:62px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px;\">"
-                : "";
-            var html = "<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>" + title + "</title>" +
-                "<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;padding:18px;color:#0f172a;background:#fff;}" +
-                ".box{max-width:720px;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px;padding:16px;}" +
-                ".row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;}" +
-                "table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;}" +
-                "th,td{border:1px solid #cbd5e1;padding:8px;text-align:right;}th{background:#f1f5f9;}" +
-                ".pbtn{margin-top:14px;width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;}" +
-                "@media print{.pbtn{display:none;}}</style></head><body>" +
-                "<div class=\"box\">" + logoHtml +
-                "<h2 style=\"text-align:center;color:#0369a1;margin-bottom:4px;\">" + appData.settings.projectName + "</h2>" +
-                "<p style=\"text-align:center;color:#64748b;margin-bottom:14px;\">" + title + "</p>" +
-                bodyHtml +
-                "<button class=\"pbtn\" onclick=\"window.print()\">🖨️ طباعة / حفظ PDF</button>" +
-                "</div></body></html>";
+        function escapePrintHtml(value) {
+            return String(value == null ? "" : value)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
 
-            var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-            var url = URL.createObjectURL(blob);
-            var win = window.open(url, "_blank");
-            if (!win) {
-                var a = document.createElement("a");
-                a.href = url;
-                a.download = "وثيقة_مشروع_المياه.html";
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+        function printableMoney(value) {
+            return Number(value || 0).toLocaleString() + " ريال";
+        }
+
+        function buildPrintableDocument(title, bodyHtml) {
+            var logoHtml = appData.settings.logo
+                ? "<img class=\"project-logo\" src=\"" + escapePrintHtml(appData.settings.logo) + "\" alt=\"شعار المشروع\">"
+                : "<div class=\"project-logo-placeholder\">مياه</div>";
+            return "<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"UTF-8\">" +
+                "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>" + escapePrintHtml(title) + "</title>" +
+                "<style>" +
+                "*{box-sizing:border-box}html,body{margin:0;padding:0;color:#172b3a;background:#eef3f6;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.65}" +
+                "body{padding:24px}.document-page{position:relative;width:100%;max-width:210mm;min-height:267mm;margin:0 auto;padding:15mm;background:#fff;box-shadow:0 10px 35px #0f172a18;border:1px solid #d6e0e7}" +
+                ".official-header{display:flex;align-items:center;gap:18px;padding:0 0 16px;border-bottom:3px solid #087e8b}.project-logo{width:76px;height:76px;object-fit:contain;border-radius:10px}.project-logo-placeholder{width:76px;height:76px;display:grid;place-items:center;border:2px solid #087e8b;border-radius:10px;color:#087e8b;font-weight:bold;font-size:19px}" +
+                ".brand-copy{flex:1}.brand-copy h1{margin:0;color:#075b68;font-size:23px;font-weight:800}.brand-copy p{margin:3px 0 0;color:#607987;font-size:12px}.official-mark{padding:7px 12px;border:1px solid #c8dce1;border-radius:6px;color:#075b68;font-weight:bold;white-space:nowrap}" +
+                ".document-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 14px;padding:12px 14px;background:#f0f7f8;border-right:4px solid #087e8b}.document-heading h2{margin:0;color:#174b57;font-size:18px}.document-date{color:#55717a;font-size:12px}" +
+                ".document-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.meta-item{padding:8px 10px;border:1px solid #dce6ea;border-radius:5px}.meta-item span{display:block;color:#607987;font-size:11px}.meta-item strong{display:block;margin-top:2px;color:#183744}" +
+                ".document-table,.report-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:12px;break-inside:auto}.document-table thead,.report-table thead{display:table-header-group}.document-table tr,.report-table tr{break-inside:avoid;break-after:auto}.document-table th,.report-table th{background:#e8f1f3;color:#174b57;font-weight:700}.document-table th,.document-table td,.report-table th,.report-table td{border:1px solid #cbd9df;padding:8px 9px;text-align:right;vertical-align:middle}.document-table tbody tr:nth-child(even),.report-table tbody tr:nth-child(even){background:#f8fafb}.document-table td[colspan],.report-table td[colspan]{text-align:center}.doc-box{margin:12px 0;padding:10px;border:1px solid #dce6ea;border-radius:5px}.doc-row{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px solid #e4ecef}.doc-row:last-child{border-bottom:0}.doc-row span{color:#607987}" +
+                ".amount-due{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:14px 16px;border:2px solid #087e8b;border-radius:7px;background:#eff8f8;color:#075b68}.amount-due span{font-weight:bold}.amount-due strong{font-size:21px;color:#b42318;white-space:nowrap}.amount-paid strong{color:#16804a}.report-summary{margin:10px 0;padding:10px 12px;background:#f6f9fa;border:1px solid #dce6ea;border-radius:5px}" +
+                ".signature-row{display:flex;justify-content:space-between;gap:30px;margin:30px 0 20px}.signature{min-width:38%;padding-top:8px;border-top:1px solid #91a5ad;text-align:center;color:#607987;font-size:12px}.document-footer{margin-top:28px;padding-top:10px;border-top:1px solid #cbd9df;color:#607987;text-align:center;font-size:10px}.document-footer strong{display:block;margin-bottom:3px;color:#075b68;font-size:11px}" +
+                ".document-actions{max-width:210mm;margin:12px auto;display:flex;gap:10px}.document-actions button{flex:1;border:0;border-radius:6px;padding:12px;background:#087e8b;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}.document-actions .share-action{background:#18834b}" +
+                "@page{size:A4 portrait;margin:13mm}@media print{html,body{width:100%;min-height:0;background:#fff;font-size:11pt}body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.document-page{width:auto;max-width:none;min-height:0;margin:0;padding:0 0 20mm;border:0;box-shadow:none}.document-actions{display:none!important}.document-heading,.amount-due,.document-table th,.report-table th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.document-footer{position:fixed;bottom:0;left:0;right:0;margin-top:0}.signature-row{break-inside:avoid}}" +
+                "</style></head><body><main class=\"document-page\"><header class=\"official-header\">" + logoHtml +
+                "<div class=\"brand-copy\"><h1>مشروع مياه الوعاريه</h1><p>الإدارة العامة · خدمات المياه والتحصيل</p></div><div class=\"official-mark\">وثيقة رسمية</div></header>" +
+                "<section class=\"document-heading\"><h2>" + escapePrintHtml(title) + "</h2><span class=\"document-date\">تاريخ الإصدار: " + escapePrintHtml(getTodayISO()) + "</span></section>" +
+                bodyHtml +
+                "<div class=\"signature-row\"><div class=\"signature\">توقيع المستلم</div><div class=\"signature\">الختم والاعتماد</div></div>" +
+                "<footer class=\"document-footer\"><strong>مشروع مياه الوعاريه</strong>وثيقة صادرة آلياً من النظام المحاسبي · يرجى الاحتفاظ بها للرجوع إليها</footer></main>" +
+                "<nav class=\"document-actions\"><button onclick=\"window.print()\">🖨️ طباعة / حفظ PDF</button></nav></body></html>";
+        }
+
+        function encodeDocumentBase64(value) {
+            return btoa(unescape(encodeURIComponent(value)));
+        }
+
+        function openPrintableWindow(title, bodyHtml) {
+            var html = buildPrintableDocument(title, bodyHtml);
+            if (window.AndroidDocumentBridge && typeof window.AndroidDocumentBridge.printHtml === "function") {
+                try {
+                    window.AndroidDocumentBridge.printHtml(encodeDocumentBase64(html), title);
+                } catch (error) {
+                    alert("تعذر فتح الطباعة داخل التطبيق: " + error.message);
+                }
+                return;
             }
-            setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+            var win = window.open("", "_blank");
+            if (!win) {
+                alert("تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+                return;
+            }
+            win.document.open();
+            win.document.write(html);
+            win.document.close();
+            win.addEventListener("load", function() {
+                setTimeout(function() { win.focus(); win.print(); }, 350);
+            });
+        }
+
+        function shareDocumentImage(title, html, fallbackText) {
+            if (window.AndroidDocumentBridge && typeof window.AndroidDocumentBridge.shareImage === "function") {
+                try {
+                    window.AndroidDocumentBridge.shareImage(encodeDocumentBase64(html), title);
+                } catch (error) {
+                    alert("تعذرت مشاركة صورة الوثيقة: " + error.message);
+                }
+                return;
+            }
+            alert("مشاركة صورة الوثيقة متاحة من تطبيق أندرويد. ستُفتح مشاركة واتساب النصية بدلاً منها.");
+            shareToWhatsApp(fallbackText || (title + "\n" + (appData.settings.projectName || "مشروع مياه الوعاريه")), "");
+        }
+
+        function invoiceDocumentBody(bill) {
+            return "<div class=\"document-meta\">" +
+                "<div class=\"meta-item\"><span>رقم الفاتورة</span><strong>#" + escapePrintHtml(bill.id) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>التاريخ</span><strong>" + escapePrintHtml(bill.date) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>اسم المشترك</span><strong>" + escapePrintHtml(bill.subName) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>القرية</span><strong>" + escapePrintHtml(bill.subVillage || "-") + "</strong></div></div>" +
+                "<table class=\"document-table\"><thead><tr><th>القراءة السابقة</th><th>القراءة الحالية</th><th>الاستهلاك</th><th>قيمة الفاتورة</th></tr></thead><tbody><tr>" +
+                "<td>" + escapePrintHtml(bill.prevReading) + " م³</td><td>" + escapePrintHtml(bill.currReading) + " م³</td><td>" + escapePrintHtml(bill.consumption) + " م³</td><td>" + printableMoney(bill.cost) + "</td></tr></tbody></table>" +
+                "<div class=\"amount-due\"><span>إجمالي المستحق على المشترك</span><strong>" + printableMoney(bill.totalDue) + "</strong></div>";
+        }
+
+        function buildInvoiceDocument(bill) {
+            return buildPrintableDocument("فاتورة استهلاك مياه", invoiceDocumentBody(bill));
+        }
+
+        function receiptDocumentBody(receipt) {
+            return "<div class=\"document-meta\">" +
+                "<div class=\"meta-item\"><span>رقم السند</span><strong>#" + escapePrintHtml(receipt.id) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>التاريخ</span><strong>" + escapePrintHtml(receipt.date) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>اسم المشترك</span><strong>" + escapePrintHtml(receipt.subName) + "</strong></div>" +
+                "<div class=\"meta-item\"><span>المتحصل</span><strong>" + escapePrintHtml(receipt.collectorName || "-") + "</strong></div></div>" +
+                "<table class=\"document-table\"><thead><tr><th>البيان</th><th>المبلغ</th></tr></thead><tbody>" +
+                "<tr><td>المبلغ المستلم</td><td>" + printableMoney(receipt.paid) + "</td></tr><tr><td>الرصيد المتبقي بعد السداد</td><td>" + printableMoney(receipt.remaining) + "</td></tr></tbody></table>" +
+                "<div class=\"amount-due amount-paid\"><span>إجمالي المبلغ المقبوض</span><strong>" + printableMoney(receipt.paid) + "</strong></div>";
+        }
+
+        function buildReceiptDocument(receipt) {
+            return buildPrintableDocument("سند قبض سداد مياه", receiptDocumentBody(receipt));
         }
 
         function printCurrentInvoice() {
             if (!lastInvoice) return;
-            var rows = "<div class=\"row\"><span>رقم الفاتورة:</span><strong>#" + lastInvoice.id + "</strong></div>" +
-                "<div class=\"row\"><span>التاريخ:</span><strong>" + lastInvoice.date + "</strong></div>" +
-                "<div class=\"row\"><span>المشترك:</span><strong>" + lastInvoice.subName + "</strong></div>" +
-                "<div class=\"row\"><span>القراءة السابقة:</span><strong>" + lastInvoice.prevReading + "</strong></div>" +
-                "<div class=\"row\"><span>القراءة الحالية:</span><strong>" + lastInvoice.currReading + "</strong></div>" +
-                "<div class=\"row\"><span>الاستهلاك:</span><strong>" + lastInvoice.consumption + " م³</strong></div>" +
-                "<div class=\"row\"><span>قيمة الفاتورة:</span><strong>" + lastInvoice.cost.toLocaleString() + " ريال</strong></div>" +
-                "<div class=\"row\"><span>إجمالي المستحق:</span><strong>" + (lastInvoice.totalDue || 0).toLocaleString() + " ريال</strong></div>";
-            openPrintableWindow("فاتورة استهلاك مياه", rows);
+            openPrintableWindow("فاتورة استهلاك مياه", invoiceDocumentBody(lastInvoice));
         }
 
         function printCurrentReceipt() {
             if (!lastReceipt) return;
-            var rows = "<div class=\"row\"><span>رقم السند:</span><strong>#" + lastReceipt.id + "</strong></div>" +
-                "<div class=\"row\"><span>التاريخ:</span><strong>" + lastReceipt.date + "</strong></div>" +
-                "<div class=\"row\"><span>المشترك:</span><strong>" + lastReceipt.subName + "</strong></div>" +
-                "<div class=\"row\"><span>المتحصل:</span><strong>" + (lastReceipt.collectorName || "") + "</strong></div>" +
-                "<div class=\"row\"><span>المدفوع:</span><strong>" + lastReceipt.paid.toLocaleString() + " ريال</strong></div>" +
-                "<div class=\"row\"><span>المتبقي:</span><strong>" + lastReceipt.remaining.toLocaleString() + " ريال</strong></div>";
-            openPrintableWindow("سند قبض سداد مياه", rows);
+            openPrintableWindow("سند قبض سداد مياه", receiptDocumentBody(lastReceipt));
+        }
+
+        function shareInvoiceWhatsApp() {
+            if (!lastInvoice) return;
+            shareDocumentImage("فاتورة #" + lastInvoice.id, buildInvoiceDocument(lastInvoice), invoiceMsg(lastInvoice));
+        }
+
+        function printCurrentStatement() {
+            if (!currentStatementSubId) return;
+            var sub = appData.subscribers.find(function(s) { return s.id === currentStatementSubId; });
+            if (!sub) return;
+            var bodyHtml = "<div class=\"document-meta\"><div class=\"meta-item\"><span>المشترك</span><strong>" + escapePrintHtml(sub.name) +
+                "</strong></div><div class=\"meta-item\"><span>القرية</span><strong>" + escapePrintHtml(sub.village) +
+                "</strong></div><div class=\"meta-item\"><span>آخر قراءة</span><strong>" + escapePrintHtml(sub.lastReading) +
+                " م³</strong></div><div class=\"meta-item\"><span>الرصيد المستحق</span><strong>" + printableMoney(sub.balance) +
+                "</strong></div></div>" + document.getElementById("statementBody").innerHTML +
+                "<div class=\"amount-due\"><span>إجمالي المستحق</span><strong>" + printableMoney(sub.balance) + "</strong></div>";
+            openPrintableWindow("كشف حساب المشترك - " + sub.name, bodyHtml);
+        }
+
+        function shareCurrentStatementImage() {
+            if (!currentStatementSubId) return;
+            var sub = appData.subscribers.find(function(s) { return s.id === currentStatementSubId; });
+            if (!sub) return;
+            var bodyHtml = "<div class=\"document-meta\"><div class=\"meta-item\"><span>المشترك</span><strong>" + escapePrintHtml(sub.name) +
+                "</strong></div><div class=\"meta-item\"><span>القرية</span><strong>" + escapePrintHtml(sub.village) +
+                "</strong></div><div class=\"meta-item\"><span>الرصيد المستحق</span><strong>" + printableMoney(sub.balance) +
+                "</strong></div></div>" + document.getElementById("statementBody").innerHTML +
+                "<div class=\"amount-due\"><span>إجمالي المستحق</span><strong>" + printableMoney(sub.balance) + "</strong></div>";
+            shareDocumentImage("كشف حساب " + sub.name, buildPrintableDocument("كشف حساب مشترك", bodyHtml),
+                buildSubscriberStatementText(currentStatementSubId));
+        }
+
+        function reportDocument(type) {
+            if (type === "monthly") {
+                var month = document.getElementById("reportMonth").value || getCurrentMonthStr();
+                var summary = "<div class=\"report-summary\"><strong>ملخص الشهر:</strong> " +
+                    escapePrintHtml(document.getElementById("monthlySummaryText").innerText) + "</div>" +
+                    "<div class=\"document-meta\"><div class=\"meta-item\"><span>الاستهلاك الشهري</span><strong>" +
+                    escapePrintHtml(document.getElementById("repMonthConsumption").innerText) +
+                    "</strong></div><div class=\"meta-item\"><span>التحصيل الشهري</span><strong>" +
+                    escapePrintHtml(document.getElementById("repMonthCollected").innerText) +
+                    "</strong></div></div>";
+                return { title: "التقرير الشهري - " + month, body: summary + document.getElementById("monthlyBillsBody").parentElement.outerHTML };
+            }
+            var arrears = "<div class=\"amount-due\"><span>إجمالي المتأخرات</span><strong>" +
+                escapePrintHtml(document.getElementById("arrearsTotalLabel").innerText) + "</strong></div>";
+            return { title: "كشف المتأخرات", body: arrears + document.getElementById("arrearsBody").parentElement.outerHTML };
         }
 
         function printReport(type) {
-            if (type === "monthly") {
-                var m = document.getElementById("reportMonth").value || getCurrentMonthStr();
-                openPrintableWindow("التقرير الشهري (" + m + ")", "<p>الملخص: " + document.getElementById("monthlySummaryText").innerText + "</p>" + document.getElementById("monthlyBillsBody").parentElement.outerHTML);
-            } else {
-                openPrintableWindow("كشف المتأخرات", "<p>الإجمالي: " + document.getElementById("arrearsTotalLabel").innerText + "</p>" + document.getElementById("arrearsBody").parentElement.outerHTML);
-            }
+            var report = reportDocument(type);
+            openPrintableWindow(report.title, report.body);
+        }
+
+        function shareReportImage(type) {
+            var report = reportDocument(type);
+            shareDocumentImage(report.title, buildPrintableDocument(report.title, report.body), report.title);
         }
 
         function addCollector() {
